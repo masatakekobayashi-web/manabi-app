@@ -17,8 +17,7 @@
   html,body{margin:0;height:100%;background:#FFFFFF;overflow:hidden}
   body{font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Noto Sans JP",Meiryo,sans-serif;color:#14243A;
        padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box}
-  #app{display:block;width:100%;height:100%;border:0}
-  #splash{position:fixed;inset:0;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}
+    #splash{position:fixed;inset:0;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}
   #splash img{width:120px;height:120px}
   #splash p{margin:0;font-size:18px;font-weight:700;color:#17579A}
   #splash .bar{width:160px;height:6px;border-radius:3px;background:#E8F1FB;overflow:hidden}
@@ -30,9 +29,7 @@
 </style>
 </head>
 <body>
-<!-- ▼ 学びのひろば本体（Apps Script）のURL。サイトのURLが変わったときはここだけ書き換えます -->
-<iframe id="app" title="資産形成 学びのひろば" allow="fullscreen; clipboard-write"
-  src="https://script.google.com/macros/s/AKfycbwywi6ICwf8aQWQxT-qfSQAhbpglW8jLoVIglI7M1zbYKgdQUHXa7rmYZvF8IGNnIY-/exec"></iframe>
+
 
 <div id="splash">
   <img src="icons/icon-512.png" alt="">
@@ -45,10 +42,10 @@
 </div>
 
 <script>
-  var splash = document.getElementById('splash');
-  document.getElementById('app').addEventListener('load', function(){
-    setTimeout(function(){ splash.classList.add('hide'); }, 300);
-  });
+  // ▼ 学びのひろば本体（Apps Script）のURL。サイトのURLが変わったときはここと下の「ブラウザで開く」の2か所を書き換えます
+  var SITE = 'https://script.google.com/macros/s/AKfycbwywi6ICwf8aQWQxT-qfSQAhbpglW8jLoVIglI7M1zbYKgdQUHXa7rmYZvF8IGNnIY-/exec';
+  // ロゴを少し見せてから本体へ移動（iPhoneでも確実に開けるよう、埋め込みではなく直接開く方式）
+  setTimeout(function(){ location.replace(SITE); }, 700);
   setTimeout(function(){ document.getElementById('slow').style.display = 'block'; }, 12000);
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
