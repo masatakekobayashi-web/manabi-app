@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学びのひろば</title>
+<meta name="description" content="企業型DC加入者のための資産形成の学習アプリ">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="学びのひろば">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html,body{margin:0;height:100%;background:#FFFFFF;overflow:hidden}
+  body{font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Noto Sans JP",Meiryo,sans-serif;color:#14243A;
+       padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box}
+  #app{display:block;width:100%;height:100%;border:0}
+  #splash{position:fixed;inset:0;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}
+  #splash img{width:120px;height:120px}
+  #splash p{margin:0;font-size:18px;font-weight:700;color:#17579A}
+  #splash .bar{width:160px;height:6px;border-radius:3px;background:#E8F1FB;overflow:hidden}
+  #splash .bar i{display:block;width:40%;height:100%;background:#17579A;border-radius:3px;animation:mv 1.1s ease-in-out infinite}
+  @keyframes mv{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+  #slow{display:none;margin-top:8px;text-align:center}
+  #slow a{display:inline-block;margin-top:10px;padding:14px 26px;border-radius:999px;background:#17579A;color:#FFFFFF;font-size:17px;font-weight:700;text-decoration:none}
+  .hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<!-- ▼ 学びのひろば本体（Apps Script）のURL。サイトのURLが変わったときはここだけ書き換えます -->
+<iframe id="app" title="資産形成 学びのひろば" allow="fullscreen; clipboard-write"
+  src="https://script.google.com/macros/s/AKfycbwywi6ICwf8aQWQxT-qfSQAhbpglW8jLoVIglI7M1zbYKgdQUHXa7rmYZvF8IGNnIY-/exec"></iframe>
+
+<div id="splash">
+  <img src="icons/icon-512.png" alt="">
+  <p>学びのひろばを開いています…</p>
+  <div class="bar"><i></i></div>
+  <div id="slow">
+    <p style="font-size:15px;color:#5B6878;font-weight:400">表示に時間がかかっています</p>
+    <a id="direct" href="https://script.google.com/macros/s/AKfycbwywi6ICwf8aQWQxT-qfSQAhbpglW8jLoVIglI7M1zbYKgdQUHXa7rmYZvF8IGNnIY-/exec" target="_blank" rel="noopener">ブラウザで開く</a>
+  </div>
+</div>
+
+<script>
+  var splash = document.getElementById('splash');
+  document.getElementById('app').addEventListener('load', function(){
+    setTimeout(function(){ splash.classList.add('hide'); }, 300);
+  });
+  setTimeout(function(){ document.getElementById('slow').style.display = 'block'; }, 12000);
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+</script>
+</body>
+</html>
