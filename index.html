@@ -253,6 +253,9 @@
   .try-tx{flex:1;min-width:0}.try-tx b{display:block;font-size:22px;color:var(--main-dark)}.try-tx small{display:block;font-size:15px;color:var(--sub);margin-top:2px}
   .try-go{font-size:34px;color:var(--main);font-weight:700}
   .promo-btns{display:flex;flex-wrap:wrap;gap:10px}
+  .promo-btns .btn-cta{font-size:20px;padding:16px 32px;box-shadow:0 6px 16px rgba(190,100,20,.3)}
+  .promo-note{margin:8px 0 0;font-size:14px;color:var(--sub)}
+  .promo-cta2{display:none}
   .btn-sub{background:#fff;color:var(--main-dark);border:2px solid var(--main)}
   .promo{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center;background:linear-gradient(135deg,#eef5fd,#fff7ee);border:2px solid var(--main-soft);border-radius:24px;padding:28px}
   .promo .nw{white-space:nowrap}
@@ -263,7 +266,7 @@
   .promo-sheet{text-align:left;font:inherit;color:inherit;position:relative;border:0;padding:0;background:none;display:block;width:100%;max-width:360px;justify-self:center;transform:rotate(1.5deg);transition:transform .2s}
   .promo-sheet:hover{transform:rotate(0) scale(1.02)}
   .promo-zoom{position:absolute;right:10px;bottom:10px;background:var(--main);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-  @media (max-width:720px){.promo .nw{white-space:normal}.promo{grid-template-columns:1fr;padding:20px 16px}.promo h2{font-size:21px}.promo-sheet{max-width:300px}}
+  @media (max-width:720px){.promo .nw{white-space:normal}.promo{grid-template-columns:1fr;padding:20px 16px}.promo h2{font-size:21px}.promo-sheet{max-width:300px}.promo-btns .btn-cta,.promo-cta2{display:flex;width:100%;justify-content:center;font-size:20px;padding:18px 16px}.promo-cta2{font-size:18px}.promo-note{text-align:center}}
   .a4-cap{text-align:center;font-size:14px;color:var(--sub);margin:12px 0 0}
   .a4 .stamp{font-size:13px}
   .stamp{border:3px solid #d0462f;color:#d0462f;font-weight:700;padding:2px 12px;border-radius:8px;transform:rotate(-8deg);font-size:16px;flex:none}
@@ -599,14 +602,15 @@
     h += searchBox();
     h += '<div class="progress"><div class="progress-top"><span>あなたの学習の記録</span><span><b>'+cnt+'</b> / '+total+' 本 学習済み</span></div>';
     h += '<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
-    h += '<button class="try-btn" onclick="toSim()"><span class="try-ic">🧮</span><span class="try-tx"><b>まずは自分で試してみよう</b><small>毎月の金額と期間を入れるだけ。将来いくらになるか、すぐわかります</small></span><span class="try-go">›</span></button>' + installCard() + '</div>';
+    h += installCard() + '</div>';
 
     h += '<section class="promo"><div class="promo-text"><span class="pill">相談無料</span>'
       + '<h2>あなた専用の<span class="nw">「資産形成シミュレーション表」</span>を、無料でお作りします</h2>'
       + '<ul><li>預貯金・NISA・iDeCo・DC・保険を<b>まとめて見える化</b></li><li>65歳からの<b>毎月の受け取り額</b>がわかる</li><li><b>A4サイズ1枚</b>でお渡し。次回の点検日つき</li></ul>'
       + '<p class="promo-car">🚗 車の車検と同じように、数年ごとのアドバイザー点検がお勧めです</p>'
-      + '<div class="promo-btns"><button class="btn btn-cta" onclick="go(\'consult\')">無料で作ってもらう ›</button><button class="btn btn-sub" onclick="toSim()">🧮 自分で試してみる</button></div></div>'
-      + '<button class="promo-sheet" onclick="toSample()" aria-label="シミュレーション表のサンプルを見る">'+sampleA4()+'<span class="promo-zoom">🔍 サンプルを見る</span></button></section>';
+      + '<div class="promo-btns"><button class="btn btn-cta" onclick="go(\'consult\')">📄 無料で作ってもらう ›</button></div><p class="promo-note">入力は約5分・相談は無料です</p></div>'
+      + '<button class="promo-sheet" onclick="toSample()" aria-label="シミュレーション表のサンプルを見る">'+sampleA4()+'<span class="promo-zoom">🔍 サンプルを見る</span></button>'
+      + '<button class="btn btn-cta promo-cta2" onclick="go(\'consult\')">📄 この表を無料で作ってもらう ›</button></section>';
 
     if (rec.length){
       h += '<section><h2>⭐ まずはここから</h2><p class="lead">はじめての方は、この順番で見るのがおすすめです</p>';
@@ -621,6 +625,8 @@
         + '<span class="count">'+n+' 本 ›</span></div></button>';
     });
     h += '</div></section>';
+    h += '<section><h2>🧮 自分で試してみる</h2><p class="lead">毎月の金額と期間を入れるだけの、かんたん計算です</p>'
+      + '<button class="try-btn" onclick="toSim()"><span class="try-ic">🧮</span><span class="try-tx"><b>かんたん計算を開く</b><small>将来いくらになるか、すぐわかります</small></span><span class="try-go">›</span></button></section>';
     h += '<section>'+bannerHtml()+'</section>';
     var sub = subscribeHtml(); if (sub) h += '<section>'+sub+'</section>';
     h += '</div>';
