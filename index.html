@@ -247,6 +247,19 @@
   .checkup .ic{font-size:32px;line-height:1}
   .checkup b{font-size:18px}
   .checkup p{margin:4px 0 0;color:var(--sub);font-size:16px}
+  .uk-card{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;background:#fff8ee;border:2px solid #f3c99b;border-radius:24px;padding:26px 28px}
+  .uk-card h2{display:block;font-size:23px;line-height:1.45;margin:10px 0 10px}
+  .uk-card ul{margin:0 0 14px;padding-left:1.2em}.uk-card li{margin:4px 0}
+  .uk-pill{display:inline-block;background:#c8650f;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:4px 14px}
+  .uk-img{width:100%;max-width:340px;justify-self:center;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.16);transform:rotate(-1.5deg);background:#fff;cursor:pointer;border:0;padding:0}
+  .uk-img img{width:100%;display:block;border-radius:10px}
+  .uk-note{font-size:14px;color:#8a4a12;margin:8px 0 0}
+  .uk-pat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .uk-pat div{background:var(--soft);border-radius:16px;padding:16px 18px}.uk-pat b{display:block;font-size:19px;margin-bottom:4px}
+  .uk-warn{background:#fff4e5;border:2px solid #f0b46a;border-radius:14px;padding:14px 18px;color:#7a3f05;margin-top:16px}
+  .uk-sample{display:block;max-width:620px;margin:0 auto;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+  .uk-form{width:100%;height:1600px;border:0;border-radius:16px;background:#fff}
+  @media (max-width:720px){.uk-card{grid-template-columns:1fr;padding:20px 16px}.uk-card h2{font-size:20px}.uk-card .btn-cta{display:flex;width:100%;justify-content:center;font-size:19px;padding:16px}.uk-form{height:1900px}}
   .try-btn{display:flex;align-items:center;gap:16px;width:100%;margin-top:18px;padding:18px 22px;border:3px solid var(--main);border-radius:18px;background:#fff;color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 16px rgba(20,60,120,.12)}
   .try-btn:hover{background:var(--main-soft)}
   .try-ic{font-size:36px;line-height:1}
@@ -576,6 +589,7 @@
     else if (state.view === 'search') app.innerHTML = viewSearch();
     else if (state.view === 'glossary') app.innerHTML = viewGlossary();
     else if (state.view === 'consult') app.innerHTML = viewConsult();
+    else if (state.view === 'uketori') app.innerHTML = viewUketori();
     else app.innerHTML = viewHome();
     var input = document.getElementById('q');
     if (input){ input.value = state.query; }
@@ -611,6 +625,13 @@
       + '<div class="promo-btns"><button class="btn btn-cta" onclick="go(\'consult\')">📄 無料で作ってもらう ›</button></div><p class="promo-note">入力は約5分・相談は無料です</p></div>'
       + '<button class="promo-sheet" onclick="toSample()" aria-label="シミュレーション表のサンプルを見る">'+sampleA4()+'<span class="promo-zoom">🔍 サンプルを見る</span></button>'
       + '<button class="btn btn-cta promo-cta2" onclick="go(\'consult\')">📄 この表を無料で作ってもらう ›</button></section>';
+
+    h += '<section class="uk-card"><div><span class="uk-pill">受け取りが近い方へ</span>'
+      + '<h2>iDeCo・企業型DCの<br>「受け取り方シミュレーション」</h2>'
+      + '<ul><li>「一時金」「年金」「併用」の<b>3つの受け取り方</b>をくらべる</li><li>税金と<b>手取りの目安</b>がわかる</li><li>会社の退職金や公的年金との<b>組み合わせ</b>も計算</li></ul>'
+      + '<button class="btn btn-cta" onclick="go(\'uketori\')">🎯 受け取り方を試算してもらう ›</button>'
+      + '<p class="uk-note">入力は約5分・無料です。※税金は前提をおいたシミュレーション（試算）です</p></div>'
+      + '<button class="uk-img" onclick="go(\'uketori\')" aria-label="受け取り方シミュレーションのサンプルを見る"><img src="uketori-sample.jpg" alt="受け取り方シミュレーションのサンプル" loading="lazy"></button></section>';
 
     if (rec.length){
       h += '<section><h2>⭐ まずはここから</h2><p class="lead">はじめての方は、この順番で見るのがおすすめです</p>';
@@ -843,6 +864,28 @@
 
     h += '<section id="form"><h2>📝 相談のお申込み</h2><p class="lead">必要事項をご入力のうえ、送信してください</p><div id="formArea">'+consultForm()+'</div></section>';
     var sub = subscribeHtml(); if (sub) h += '<section>'+sub+'</section>';
+    h += '</div>';
+    return h;
+  }
+  var UK_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdFLnn-jpevVe-u6nC4-6gIpdzRJrA_GB8m8bgT-khuy-jDgw/viewform';
+  function viewUketori(){
+    var h = '<div class="wrap"><button class="back" onclick="go(\'home\')">‹ ホームにもどる</button>';
+    h += '<div class="consult-hero"><span class="uk-pill">受け取りが近い方へ</span><h1>iDeCo・企業型DCの「受け取り方シミュレーション」を、無料でお作りします</h1>'
+      + '<p>iDeCoや企業型DCは、受け取り方によって税金や手取りが変わります。ご回答の内容から、3つの受け取り方をくらべた表（A4）をお作りし、担当アドバイザーからお届けします。</p>'
+      + '<button class="btn btn-cta" onclick="document.getElementById(\'ukform\').scrollIntoView({behavior:\'smooth\'})">📝 申し込む（約5分）</button></div>';
+    h += '<section><h2>🔍 3つの受け取り方をくらべます</h2><p class="lead">税金がかからない枠（退職所得控除）や、公的年金との組み合わせも計算します</p><div class="uk-pat">'
+      + '<div><b>💰 一時金</b>まとめて一度に受け取る。まとまったお金をすぐ使える</div>'
+      + '<div><b>📅 年金</b>何年かに分けて受け取る。毎年決まった額を受け取れる</div>'
+      + '<div><b>⚖️ 併用</b>枠の範囲は一時金、残りを年金で受け取る</div></div>'
+      + '<div class="uk-warn">⚠ 受け取りの税金の計算は複雑です。この表は、いくつかの前提をおいた<b>シミュレーション（試算）</b>で、実際の税額や手取りを約束するものではありません。</div></section>';
+    h += '<section><h2>📊 お届けする表のサンプル</h2><p class="lead">このような表を、あなた専用にお作りします（数値はサンプルです）</p><img class="uk-sample" src="uketori-sample.jpg" alt="受け取り方シミュレーションのサンプル"></section>';
+    h += '<section><h2>📝 ご用意いただくと正確になるもの</h2><div class="uk-pat">'
+      + '<div><b>📮 ねんきん定期便</b>公的年金の見込み額（分からなければ空欄でOK）</div>'
+      + '<div><b>📄 iDeCo・DCの残高</b>運営管理機関のお知らせやサイトで確認できます</div>'
+      + '<div><b>🏢 退職金の見込み</b>会社の退職金規程や、総務のご担当に確認できます</div></div></section>';
+    h += '<section id="ukform"><h2>📝 お申し込み（ヒアリング）</h2><p class="lead">分かる範囲でご入力ください。送信後、担当アドバイザーからお届けします</p>'
+      + '<iframe class="uk-form" src="'+UK_FORM+'?embedded=true" title="受け取り方シミュレーションのヒアリング" loading="lazy">読み込み中…</iframe>'
+      + '<p style="text-align:center;margin-top:10px"><a href="'+UK_FORM+'" target="_blank" rel="noopener">うまく表示されない場合は、こちらから別の画面で開いてください ›</a></p></section>';
     h += '</div>';
     return h;
   }
