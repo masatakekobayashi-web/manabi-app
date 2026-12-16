@@ -863,9 +863,9 @@
     var byK = {}; A.forEach(function(a){ byK[a.k] = a; });
     function grow(a, x){ var y = Math.min(x, a.e) - age, g = Math.pow(1 + a.r/100/12, y*12); return a.now*g + fv(a.m, y, a.r); }
     function nisaPre(x){ var v = grow(byK.nisa, x); return x > 60 ? v * Math.pow(1 + 5/100/12, (Math.min(x, MOVE) - 60)*12) : v; }
-    var dcSum = grow(byK.ideco, MOVE) + grow(byK.dc, MOVE), TO_NISA = Math.min(20000000, dcSum), toTr = dcSum - TO_NISA;
+    var dcSum = grow(byK.ideco, MOVE) + grow(byK.dc, MOVE), TO_NISA = 0, toTr = dcSum;
     var nisa65 = nisaPre(MOVE) + TO_NISA, pool = nisa65 + toTr;
-    byK.tr = {n:'一般の投資信託', c:'#7b5ea7'};
+    byK.tr = {n:'課税口座の投資信託', c:'#7b5ea7'};
     var wr = WR/100/12, pmt = wdCalc(pool, (LAST - MOVE)*12, WR);
     function poolAt(x){ var k = (x - MOVE)*12, g = Math.pow(1+wr, k); return Math.max(0, pool*g - pmt*(g-1)/wr); }
     function parts(x){
@@ -884,7 +884,7 @@
     var pmtTxt = (Math.round(pmt/1000)*1000).toLocaleString('ja-JP') + '円';
 
     var arows = A.map(function(a){
-      var how = a.k==='ideco'||a.k==='dc' ? '65歳で預け替え' : a.k==='nisa' ? '65歳から取崩し' : a.e+'歳まで';
+      var how = a.k==='ideco'||a.k==='dc' ? '65歳で受取・運用' : a.k==='nisa' ? '65歳から取崩し' : a.e+'歳まで';
       return '<tr><td><i class="dot" style="background:'+a.c+'"></i>'+a.n+'</td><td>'+man(a.now)+'</td><td>'+a.m.toLocaleString('ja-JP')+'円</td><td>'+(a.r? '年'+a.r+'%' : '利息なし')+'</td><td>'+how+'</td></tr>';
     }).join('') + '<tr class="total"><td>合計</td><td>'+man(sumNow)+'</td><td>'+sumM.toLocaleString('ja-JP')+'円</td><td></td><td></td></tr>';
 
@@ -902,7 +902,7 @@
     var rows = '';
     [40,50,60,65,70,80,90,100].forEach(function(x){
       var o = parts(x);
-      rows += '<tr'+(x===MOVE?' class="total"':'')+'><td>'+x+'歳'+(x===MOVE?'（預け替え）':'')+'</td><td>'+man(paid(x))+'</td><td>'+(got(x)? man(got(x)) : '−')+'</td><td class="up">'+man(total(o))+'</td></tr>';
+      rows += '<tr'+(x===MOVE?' class="total"':'')+'><td>'+x+'歳'+(x===MOVE?'（受け取り）':'')+'</td><td>'+man(paid(x))+'</td><td>'+(got(x)? man(got(x)) : '−')+'</td><td class="up">'+man(total(o))+'</td></tr>';
     });
 
     var ins = byK.ins, imax = Math.max(grow(ins, LAST), COVER) * 1.15, icols = '', ilabs = '';
@@ -919,13 +919,13 @@
     var co = (DATA.settings['運営会社名'] || '') , abbr = (DATA.settings['運営会社の略称'] || '');
     return '<div class="a4wrap"><div class="a4" id="a4">'
       + '<div class="a4-head"><div><div class="a4-title">○○ ○○ 様　資産形成シミュレーション</div><div class="a4-meta">作成日：'+today+'　／　作成：'+esc(abbr)+' 担当アドバイザー</div><div class="a4-next">🔧 次回の点検日：'+nextDay+'（1年後）</div></div><div class="stamp">サンプル</div></div>'
-      + '<div class="a4-kpi"><div>現在の年齢<b>'+age+'歳</b></div><div>いまの資産<b>'+man(sumNow)+'</b></div><div>毎月の積立<b>'+sumM.toLocaleString('ja-JP')+'円</b></div><div class="hl">65歳からの受け取り<b>月 '+pmtTxt+'</b></div><div>変額保険の保障<b>'+man(COVER)+'</b></div></div>'
+      + '<div class="a4-kpi"><div>現在の年齢<b>'+age+'歳</b></div><div>いまの資産<b>'+man(sumNow)+'</b></div><div>毎月の積立<b>'+sumM.toLocaleString('ja-JP')+'円</b></div><div class="hl">65歳からの受け取り<b>月 '+pmtTxt+'</b><small style="display:block;font-size:9.5px;color:var(--sub)">税引前の試算</small></div><div>変額保険の保障<b>'+man(COVER)+'</b></div></div>'
       + '<div class="a4-row">'
       +   '<div class="a4-box" style="flex:1.35"><div class="a4-h">① いまの資産と毎月の積立</div><table class="a4-t"><tr><th>種類</th><th>いまの残高</th><th>毎月の積立</th><th>利回り</th><th>予定</th></tr>'+arows+'</table></div>'
-      +   '<div class="a4-box" style="flex:1"><div class="a4-h">② 受け取りまでの流れ</div><div class="a4-plan"><div><b>35〜65歳</b>コツコツ積み立てて増やす</div><div><b>65歳</b>iDeCo・DC（約'+man(dcSum)+'）を受け取り、'+man(TO_NISA)+'をNISAへ、残り約'+man(toTr)+'を一般の投資信託へ</div><div><b>65〜100歳</b>NISAと投資信託を年3%で運用しながら、毎月 約'+pmtTxt+'を受け取る</div></div></div>'
+      +   '<div class="a4-box" style="flex:1"><div class="a4-h">② 受け取りまでの流れ</div><div class="a4-plan"><div><b>35〜65歳</b>コツコツ積み立てて増やす</div><div><b>65歳</b>iDeCo・DC（約'+man(dcSum)+'）を一時金で受け取り、課税口座の投資信託で運用</div><div><b>65〜100歳</b>NISAと課税口座を年3%で運用しながら、毎月 約'+pmtTxt+'（税引前）を受け取る</div></div></div>'
       + '</div>'
       + '<div class="a4-box"><div class="a4-h">③ 資産の増え方と取り崩し（100歳まで）</div><div class="chart a4-chart">'+cols+'</div><div class="xlab a4-x">'+labs+'</div>'
-      +   '<div class="legend a4-lg">'+A.concat([byK.tr]).map(function(a){ return '<span><i style="background:'+a.c+'"></i>'+a.n+(a.k==='nisa'?'（65歳以降は預け替え分を含む）':'')+'</span>'; }).join('')+'</div></div>'
+      +   '<div class="legend a4-lg">'+A.concat([byK.tr]).map(function(a){ return '<span><i style="background:'+a.c+'"></i>'+a.n+'</span>'; }).join('')+'</div></div>'
       + '<div class="a4-row">'
       +   '<div class="a4-box" style="flex:1.2"><div class="a4-h">④ 年齢ごとの見込み</div><table class="a4-t"><tr><th>年齢</th><th>入れたお金</th><th>受け取ったお金</th><th>残っている資産</th></tr>'+rows+'</table></div>'
       +   '<div class="a4-box" style="flex:1"><div class="a4-h">⑤ 変額保険の積立金と保障</div><div class="chart ins a4-ins">'+icols+'<div class="cover" style="bottom:'+(COVER/imax*100)+'%"><span>保障 '+man(COVER)+'</span></div></div><div class="xlab a4-x">'+ilabs+'</div>'
@@ -933,7 +933,7 @@
       +     '<p class="a4-small">積立金が少ないうちも、万一のときは'+man(COVER)+'が保障されます。積立金が保障額を上回ると、それが家族に残せるお金の目安になります。</p></div>'
       + '</div>'
       + '<div class="advice a4-adv">💡 <b>アドバイザーからのひとこと：</b>NISAの積立を毎月5,000円増やすと、65歳からの受け取りが毎月 約<b>'+(Math.round(plusM/1000)*1000).toLocaleString('ja-JP')+'円</b>増える見込みです。預貯金・NISA・DC・保険のバランスを、一緒に考えましょう。</div>'
-      + '<p class="a4-note">※サンプルの数値はイメージです。預貯金は利息を考えず60歳まで、NISAは年5%で60歳まで積み立てて65歳まで運用、iDeCo・企業型DCは年8%で65歳まで、変額保険は年6%で70歳まで積み立てて運用できたと仮定しています。65歳でiDeCo・企業型DCを一時金で受け取り、2,000万円をNISAへ、残りを一般の投資信託（課税口座）へ預け替え、どちらも年3%で運用しながら100歳で使い切るよう毎月同じ金額を受け取る計算です。手数料・税金（受け取り時や運用益にかかる税金を含む）、変額保険の保障にかかる費用、NISAの投資枠は考慮していません。将来の運用成果を約束するものではありません。</p>'
+      + '<p class="a4-note">※サンプルの数値はイメージです。預貯金は利息を考えず60歳まで、NISAは年5%で60歳まで積み立てて65歳まで運用、iDeCo・企業型DCは年8%で65歳まで、変額保険は年6%で70歳まで積み立てて運用できたと仮定しています。65歳でiDeCo・企業型DCを一時金で受け取り、その全額を課税口座の投資信託で運用します。NISAはそれまでの積立分をそのまま運用し、どちらも年3%で運用しながら100歳で使い切るよう毎月同じ金額を受け取る計算です。表示の金額はすべて税引前で、手数料・税金（受け取り時や運用益にかかる税金を含む）、変額保険の保障にかかる費用は考慮していません。将来の運用成果を約束するものではありません。</p>'
       + '<div class="a4-foot"><span>'+esc(co)+'</span><span>1 / 1</span></div>'
       + '</div></div>';
   }
