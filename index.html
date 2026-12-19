@@ -257,7 +257,12 @@
   .uk-pat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
   .uk-pat div{background:var(--soft);border-radius:16px;padding:16px 18px}.uk-pat b{display:block;font-size:19px;margin-bottom:4px}
   .uk-warn{background:#fff4e5;border:2px solid #f0b46a;border-radius:14px;padding:14px 18px;color:#7a3f05;margin-top:16px}
-  .uk-sample{display:block;max-width:620px;margin:0 auto;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+  .uk-sample{display:block;width:100%;height:auto;max-width:620px;margin:0 auto;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+  .go-shisan{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;background:var(--main-soft);border-radius:16px;padding:18px}
+  .go-shisan img{width:100%;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);cursor:pointer}
+  .go-shisan p{margin:0 0 8px}
+  .promo-sheet img{width:100%;display:block;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.18);background:#fff}
+  @media (max-width:720px){.go-shisan{grid-template-columns:1fr}.go-shisan img{max-width:220px;justify-self:center}.go-shisan .btn-cta{display:flex;width:100%;justify-content:center}}
   .uk-form{width:100%;height:1600px;border:0;border-radius:16px;background:#fff}
   @media (max-width:720px){.uk-card{grid-template-columns:1fr;padding:20px 16px}.uk-card h2{font-size:20px}.uk-card .btn-cta{display:flex;width:100%;justify-content:center;font-size:19px;padding:16px}.uk-form{height:1900px}}
   .try-btn{display:flex;align-items:center;gap:16px;width:100%;margin-top:18px;padding:18px 22px;border:3px solid var(--main);border-radius:18px;background:#fff;color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 16px rgba(20,60,120,.12)}
@@ -574,7 +579,6 @@
     if (opt && opt.categoryId) state.categoryId = opt.categoryId;
     state.topic = (opt && opt.topic) || '';
     if (view !== 'category') state.filter = 'すべて';
-    document.getElementById('navHome').classList.toggle('active', view !== 'glossary');
     document.getElementById('navHome').classList.toggle('active', view !== 'glossary' && view !== 'consult');
     document.getElementById('navGlossary').classList.toggle('active', view === 'glossary');
     document.getElementById('navConsult').classList.toggle('active', view === 'consult');
@@ -590,12 +594,12 @@
     else if (state.view === 'glossary') app.innerHTML = viewGlossary();
     else if (state.view === 'consult') app.innerHTML = viewConsult();
     else if (state.view === 'uketori') app.innerHTML = viewUketori();
+    else if (state.view === 'shisan') app.innerHTML = viewShisan();
     else app.innerHTML = viewHome();
     var input = document.getElementById('q');
     if (input){ input.value = state.query; }
-    document.getElementById('fab').hidden = (state.view === 'consult');
+    document.getElementById('fab').hidden = (state.view === 'consult' || state.view === 'shisan' || state.view === 'uketori');
     if (state.view === 'consult') updateSim();
-    fitA4();
   }
 
   /* ---------- ホーム ---------- */
@@ -620,15 +624,15 @@
 
     h += '<section class="promo"><div class="promo-text"><span class="pill">相談無料</span>'
       + '<h2>あなた専用の<span class="nw">「資産形成シミュレーション表」</span>を、無料でお作りします</h2>'
-      + '<ul><li>預貯金・NISA・iDeCo・DC・保険を<b>まとめて見える化</b></li><li>65歳からの<b>毎月の受け取り額</b>がわかる</li><li><b>A4サイズ1枚</b>でお渡し。次回の点検日つき</li></ul>'
+      + '<ul><li>預貯金・NISA・iDeCo・DC・保険を<b>まとめて見える化</b></li><li>65歳からの<b>毎月の受け取り額</b>がわかる</li><li><b>A4サイズ2枚</b>（ご注意事項を含む）でお渡し。次回の点検日つき</li></ul>'
       + '<p class="promo-car">🚗 車の車検と同じように、数年ごとのアドバイザー点検がお勧めです</p>'
-      + '<div class="promo-btns"><button class="btn btn-cta" onclick="go(\'consult\')">📄 無料で作ってもらう ›</button></div><p class="promo-note">入力は約5分・相談は無料です</p></div>'
-      + '<button class="promo-sheet" onclick="toSample()" aria-label="シミュレーション表のサンプルを見る">'+sampleA4()+'<span class="promo-zoom">🔍 サンプルを見る</span></button>'
-      + '<button class="btn btn-cta promo-cta2" onclick="go(\'consult\')">📄 この表を無料で作ってもらう ›</button></section>';
+      + '<div class="promo-btns"><button class="btn btn-cta" onclick="go(\'shisan\')">📄 無料で作ってもらう ›</button></div><p class="promo-note">入力は約5分・相談は無料です</p></div>'
+      + '<button class="promo-sheet" onclick="toSample()" aria-label="シミュレーション表のサンプルを見る"><img src="shisan-sample.jpg" alt="資産形成シミュレーション表のサンプル" loading="lazy"><span class="promo-zoom">🔍 サンプルを見る</span></button>'
+      + '<button class="btn btn-cta promo-cta2" onclick="go(\'shisan\')">📄 この表を無料で作ってもらう ›</button></section>';
 
     h += '<section class="uk-card"><div><span class="uk-pill">受け取りが近い方へ</span>'
       + '<h2>iDeCo・企業型DCの<br>「受け取り方シミュレーション」</h2>'
-      + '<ul><li>「一時金」「年金」「併用」の<b>3つの受け取り方</b>をくらべる</li><li>税金と<b>手取りの目安</b>がわかる</li><li>会社の退職金や公的年金との<b>組み合わせ</b>も計算</li></ul>'
+      + '<ul><li>「一時金」「年金」「併用」の<b>3つの受け取り方</b>をくらべる</li><li>税金と<b>税引後の受取額の目安</b>がわかる</li><li>会社の退職金や公的年金との<b>組み合わせ</b>も計算</li></ul>'
       + '<button class="btn btn-cta" onclick="go(\'uketori\')">🎯 受け取り方を試算してもらう ›</button>'
       + '<p class="uk-note">入力は約5分・無料です。※税金は前提をおいたシミュレーション（試算）です</p></div>'
       + '<button class="uk-img" onclick="go(\'uketori\')" aria-label="受け取り方シミュレーションのサンプルを見る"><img src="uketori-sample.jpg" alt="受け取り方シミュレーションのサンプル" loading="lazy"></button></section>';
@@ -845,13 +849,15 @@
     h += '<button class="btn btn-cta" onclick="toForm()">📝 相談を申し込む（1分で入力）</button></div>';
 
     h += '<section><h2>🎁 ご相談でできること</h2><p class="lead">「何から聞けばいいかわからない」という方も大丈夫です</p><div class="benefits">'
-      + benefit('📊','あなた専用のシミュレーション表','年齢・掛金・目標から、将来の資産の見通しを1枚の表にしてお渡しします')
+      + benefit('📊','あなた専用のシミュレーション表','年齢・掛金・目標から、将来の資産の見通しを表にしてお渡しします')
       + benefit('🧺','商品選び・配分の確認','今の商品の組み合わせで大丈夫？ 見直しのポイントを一緒に確認します')
       + benefit('🖥️','操作のお手伝い','ログインや配分変更など、画面の操作もいっしょに進められます')
       + benefit('💬','小さな疑問もOK','「こんなこと聞いていいのかな？」という質問も大歓迎です')
       + '</div></section>';
 
-    h += '<section><h2>📊 シミュレーション表のサンプル</h2><p class="lead">ご相談いただくと、このような表をあなた専用にお作りします</p>'+sampleSheet()+'</section>';
+    h += '<section><h2>📊 シミュレーション表をご希望の方へ</h2><div class="go-shisan"><img src="shisan-sample.jpg" alt="資産形成シミュレーション表のサンプル" loading="lazy" onclick="go(\'shisan\')">'
+      + '<div><p><b>「資産形成シミュレーション表」</b>は、専用ページから直接お申し込みいただけます。</p><p class="note">お名前・会社名などの入力は、専用ページの1回だけで大丈夫です（こちらの相談フォームへの入力は不要です）。</p>'
+      + '<button class="btn btn-cta" onclick="go(\'shisan\')">📄 表を申し込む ›</button></div></div></section>';
 
     h += '<section id="trysim"><h2>🧮 まずは自分で試してみよう</h2><p class="lead">毎月の金額と期間を動かすと、将来の見通しが変わります</p>'+simBox()+'</section>';
 
@@ -871,13 +877,13 @@
   function viewUketori(){
     var h = '<div class="wrap"><button class="back" onclick="go(\'home\')">‹ ホームにもどる</button>';
     h += '<div class="consult-hero"><span class="uk-pill">受け取りが近い方へ</span><h1>iDeCo・企業型DCの「受け取り方シミュレーション」を、無料でお作りします</h1>'
-      + '<p>iDeCoや企業型DCは、受け取り方によって税金や手取りが変わります。ご回答の内容から、3つの受け取り方をくらべた表（A4）をお作りし、担当アドバイザーからお届けします。</p>'
+      + '<p>iDeCoや企業型DCは、受け取り方によって税金や税引後の受取額が変わります。ご回答の内容から、3つの受け取り方をくらべた表（A4）をお作りし、担当アドバイザーからお届けします。</p>'
       + '<button class="btn btn-cta" onclick="document.getElementById(\'ukform\').scrollIntoView({behavior:\'smooth\'})">📝 申し込む（約5分）</button></div>';
     h += '<section><h2>🔍 3つの受け取り方をくらべます</h2><p class="lead">税金がかからない枠（退職所得控除）や、公的年金との組み合わせも計算します</p><div class="uk-pat">'
       + '<div><b>💰 一時金</b>まとめて一度に受け取る。まとまったお金をすぐ使える</div>'
       + '<div><b>📅 年金</b>何年かに分けて受け取る。毎年決まった額を受け取れる</div>'
       + '<div><b>⚖️ 併用</b>枠の範囲は一時金、残りを年金で受け取る</div></div>'
-      + '<div class="uk-warn">⚠ 受け取りの税金の計算は複雑です。この表は、いくつかの前提をおいた<b>シミュレーション（試算）</b>で、実際の税額や手取りを約束するものではありません。</div></section>';
+      + '<div class="uk-warn">⚠ 受け取りの税金の計算は複雑です。この表は、いくつかの前提をおいた<b>シミュレーション（試算）</b>で、実際の税額や税引後の受取額を約束するものではありません。</div></section>';
     h += '<section><h2>📊 お届けする表のサンプル</h2><p class="lead">このような表を、あなた専用にお作りします（数値はサンプルです）</p><img class="uk-sample" src="uketori-sample.jpg" alt="受け取り方シミュレーションのサンプル"></section>';
     h += '<section><h2>📝 ご用意いただくと正確になるもの</h2><div class="uk-pat">'
       + '<div><b>📮 ねんきん定期便</b>公的年金の見込み額（分からなければ空欄でOK）</div>'
@@ -889,107 +895,45 @@
     h += '</div>';
     return h;
   }
+  function shisanUrls(){
+    var S = DATA.settings || {}, f = S['ヒアリングフォームURL'] || '', em = S['ヒアリング埋め込みURL'] || '';
+    if (!f && em) f = em.replace(/([?&])embedded=true&?/, '$1').replace(/[?&]$/, '');
+    if (!em && f) em = f + (f.indexOf('?') >= 0 ? '&' : '?') + 'embedded=true';
+    return {form: f, embed: em};
+  }
+  function viewShisan(){
+    var u = shisanUrls();
+    var h = '<div class="wrap"><button class="back" onclick="go(\'home\')">‹ ホームにもどる</button>';
+    h += '<div class="consult-hero"><span class="pill">相談無料</span><h1>あなた専用の「資産形成シミュレーション表」を、無料でお作りします</h1>'
+      + '<p>預貯金・NISA・iDeCo・企業型DC・保険をまとめて、65歳からの受け取りの見通しを表にします。ご回答の内容から表（A4サイズ2枚・ご注意事項を含む）をお作りし、担当アドバイザーからお届けします。</p>'
+      + '<button class="btn btn-cta" onclick="document.getElementById(\'shform\').scrollIntoView({behavior:\'smooth\'})">📝 申し込む（約5分）</button></div>';
+    h += '<section><h2>🔍 表でわかること</h2><div class="uk-pat">'
+      + '<div><b>📊 資産の増え方</b>いまの資産と毎月の積立から、100歳までの見通しをグラフに</div>'
+      + '<div><b>💴 65歳からの受け取り</b>毎月いくら取り崩せるかの目安がわかる</div>'
+      + '<div><b>🔀 運用の結果による違い</b>利回りが低かった場合もくらべて確認できる</div></div>'
+      + '<div class="uk-warn">⚠ この表は、前提をおいて計算した<b>シミュレーション（試算）</b>です。将来の運用成果を保証するものではありません。</div></section>';
+    h += '<section id="shsample"><h2>📊 お届けする表のサンプル</h2><p class="lead">このような表を、あなた専用にお作りします（数値はサンプルです）</p><img class="uk-sample" src="shisan-sample.jpg" alt="資産形成シミュレーション表のサンプル">'
+      + '<div class="checkup"><div class="ic">🚗</div><div><b>車の車検と同じように、数年ごとのアドバイザー点検がお勧めです。</b><p>収入や家族、制度は年月とともに変わります。定期的に見直すことで、あなたに合った資産づくりを続けられます。</p></div></div></section>';
+    h += '<section><h2>📝 ご用意いただくと正確になるもの</h2><div class="uk-pat">'
+      + '<div><b>🏦 預貯金・NISAの残高</b>だいたいの金額で大丈夫です</div>'
+      + '<div><b>📄 iDeCo・DCの残高</b>運営管理機関のお知らせやサイトで確認できます</div>'
+      + '<div><b>🛡️ 保険の内容</b>毎月の保険料や、払い終える年齢がわかるもの</div></div>'
+      + '<p class="note" style="margin-top:10px">わからない金額は「0」で大丈夫です。毎月積み立てている方は「積立を続ける年齢」もご入力ください。</p></section>';
+    h += '<section id="shform"><h2>📝 お申し込み（ヒアリング）</h2><p class="lead">お名前・会社名もこのフォームで入力します。送信後、担当アドバイザーからお届けします</p>';
+    if (u.embed){
+      h += '<iframe class="uk-form" src="'+esc(u.embed)+'" title="資産形成シミュレーションのヒアリング" loading="lazy">読み込み中…</iframe>'
+        + '<p style="text-align:center;margin-top:10px"><a href="'+esc(u.form || u.embed)+'" target="_blank" rel="noopener">うまく表示されない場合は、こちらから別の画面で開いてください ›</a></p>';
+    } else {
+      h += '<p>ただいまお申し込みフォームを準備しています。お手数ですが、<a href="#" onclick="go(\'consult\');return false">相談のお申込み</a>からご連絡ください。</p>';
+    }
+    h += '</section></div>';
+    return h;
+  }
   function benefit(ic, t, d){ return '<div class="benefit"><div class="ic">'+ic+'</div><h3>'+t+'</h3><p>'+d+'</p></div>'; }
   function toSim(){ go('consult'); setTimeout(function(){ var e = document.getElementById('trysim'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 200); }
-  function toSample(){ go('consult'); setTimeout(function(){ var e = document.querySelector('.a4wrap'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 200); }
+  function toSample(){ go('shisan'); setTimeout(function(){ var e = document.getElementById('shsample'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 200); }
   function toForm(){ var el = document.getElementById('form'); if (el) el.scrollIntoView({behavior:'smooth'}); }
 
-  function sampleA4(){
-    var age = 35, MOVE = 65, LAST = 100, WR = 3, COVER = 5000000;
-    var A = [
-      {k:'save', n:'預貯金', now:3000000, m:10000, r:0, e:60, c:'#9aa7b5'},
-      {k:'nisa', n:'NISA', now:500000, m:30000, r:5, e:60, c:'#1f6fbf'},
-      {k:'ideco', n:'iDeCo', now:200000, m:10000, r:8, e:65, c:'#5aa0e0'},
-      {k:'dc', n:'企業型DC', now:800000, m:20000, r:8, e:65, c:'#1e8a5a'},
-      {k:'ins', n:'変額保険', now:400000, m:10000, r:6, e:70, c:'#c96a12'}
-    ];
-    var byK = {}; A.forEach(function(a){ byK[a.k] = a; });
-    function grow(a, x){ var y = Math.min(x, a.e) - age, g = Math.pow(1 + a.r/100/12, y*12); return a.now*g + fv(a.m, y, a.r); }
-    function nisaPre(x){ var v = grow(byK.nisa, x); return x > 60 ? v * Math.pow(1 + 5/100/12, (Math.min(x, MOVE) - 60)*12) : v; }
-    var dcSum = grow(byK.ideco, MOVE) + grow(byK.dc, MOVE), TO_NISA = 0, toTr = dcSum;
-    var nisa65 = nisaPre(MOVE) + TO_NISA, pool = nisa65 + toTr;
-    byK.tr = {n:'課税口座の投資信託', c:'#7b5ea7'};
-    var wr = WR/100/12, pmt = wdCalc(pool, (LAST - MOVE)*12, WR);
-    function poolAt(x){ var k = (x - MOVE)*12, g = Math.pow(1+wr, k); return Math.max(0, pool*g - pmt*(g-1)/wr); }
-    function parts(x){
-      var o = { save: grow(byK.save, x), ins: grow(byK.ins, x) };
-      if (x < MOVE){ o.nisa = nisaPre(x); o.ideco = grow(byK.ideco, x); o.dc = grow(byK.dc, x); }
-      else { var b = poolAt(x); o.nisa = b * nisa65 / pool; o.tr = b * toTr / pool; o.ideco = 0; o.dc = 0; }
-      return o;
-    }
-    function total(o){ return o.save + o.nisa + (o.tr || 0) + o.ideco + o.dc + o.ins; }
-    function paid(x){ return A.reduce(function(s,a){ return s + a.now + a.m*12*(Math.min(x, a.e) - age); }, 0); }
-    function got(x){ return x > MOVE ? pmt*12*(x - MOVE) : 0; }
-    var sumNow = A.reduce(function(s,a){return s+a.now;},0), sumM = A.reduce(function(s,a){return s+a.m;},0);
-    var ages = [], max = 0;
-    for (var x = 40; x <= LAST; x += 5) ages.push(x);
-    ages.forEach(function(x){ max = Math.max(max, total(parts(x))); });
-    var pmtTxt = (Math.round(pmt/1000)*1000).toLocaleString('ja-JP') + '円';
-
-    var arows = A.map(function(a){
-      var how = a.k==='ideco'||a.k==='dc' ? '65歳で受取・運用' : a.k==='nisa' ? '65歳から取崩し' : a.e+'歳まで';
-      return '<tr><td><i class="dot" style="background:'+a.c+'"></i>'+a.n+'</td><td>'+man(a.now)+'</td><td>'+a.m.toLocaleString('ja-JP')+'円</td><td>'+(a.r? '年'+a.r+'%' : '利息なし')+'</td><td>'+how+'</td></tr>';
-    }).join('') + '<tr class="total"><td>合計</td><td>'+man(sumNow)+'</td><td>'+sumM.toLocaleString('ja-JP')+'円</td><td></td><td></td></tr>';
-
-    var cols = '', labs = '';
-    ages.forEach(function(x){
-      var o = parts(x), t = total(o), top = true;
-      cols += '<div class="col">'+(x===MOVE?'<span class="v">'+man(t)+'</span>':'')
-        + ['ins','dc','ideco','tr','nisa','save'].map(function(k){
-            var h = (o[k] || 0)/max*100; if (h <= 0) return '';
-            var s = '<div style="background:'+byK[k].c+';height:'+h+'%'+(top?';border-radius:6px 6px 0 0':'')+'"></div>'; top = false; return s;
-          }).join('') + '</div>';
-      labs += '<span>'+x+'</span>';
-    });
-
-    var rows = '';
-    [40,50,60,65,70,80,90,100].forEach(function(x){
-      var o = parts(x);
-      rows += '<tr'+(x===MOVE?' class="total"':'')+'><td>'+x+'歳'+(x===MOVE?'（受け取り）':'')+'</td><td>'+man(paid(x))+'</td><td>'+(got(x)? man(got(x)) : '−')+'</td><td class="up">'+man(total(o))+'</td></tr>';
-    });
-
-    var ins = byK.ins, imax = Math.max(grow(ins, LAST), COVER) * 1.15, icols = '', ilabs = '';
-    ages.forEach(function(x){
-      icols += '<div class="col"><div style="background:'+ins.c+';height:'+(grow(ins,x)/imax*100)+'%;border-radius:6px 6px 0 0"></div></div>';
-      ilabs += '<span>'+x+'</span>';
-    });
-
-    var extra = fv(5000, 60-age, 5) * Math.pow(1 + 5/100/12, (MOVE-60)*12);
-    var plusM = wdCalc(extra, (LAST-MOVE)*12, WR);
-
-    var d = new Date(), today = d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
-    var nx = new Date(d.getFullYear()+1, d.getMonth(), d.getDate()), nextDay = nx.getFullYear()+'年'+(nx.getMonth()+1)+'月'+nx.getDate()+'日';
-    var co = (DATA.settings['運営会社名'] || '') , abbr = (DATA.settings['運営会社の略称'] || '');
-    return '<div class="a4wrap"><div class="a4" id="a4">'
-      + '<div class="a4-head"><div><div class="a4-title">○○ ○○ 様　資産形成シミュレーション</div><div class="a4-meta">作成日：'+today+'　／　作成：'+esc(abbr)+' 担当アドバイザー</div><div class="a4-next">🔧 次回の点検日：'+nextDay+'（1年後）</div></div><div class="stamp">サンプル</div></div>'
-      + '<div class="a4-kpi"><div>現在の年齢<b>'+age+'歳</b></div><div>いまの資産<b>'+man(sumNow)+'</b></div><div>毎月の積立<b>'+sumM.toLocaleString('ja-JP')+'円</b></div><div class="hl">65歳からの受け取り<b>月 '+pmtTxt+'</b><small style="display:block;font-size:9.5px;color:var(--sub)">税引前の試算</small></div><div>変額保険の保障<b>'+man(COVER)+'</b></div></div>'
-      + '<div class="a4-row">'
-      +   '<div class="a4-box" style="flex:1.35"><div class="a4-h">① いまの資産と毎月の積立</div><table class="a4-t"><tr><th>種類</th><th>いまの残高</th><th>毎月の積立</th><th>利回り</th><th>予定</th></tr>'+arows+'</table></div>'
-      +   '<div class="a4-box" style="flex:1"><div class="a4-h">② 受け取りまでの流れ</div><div class="a4-plan"><div><b>35〜65歳</b>コツコツ積み立てて増やす</div><div><b>65歳</b>iDeCo・DC（約'+man(dcSum)+'）を一時金で受け取り、課税口座の投資信託で運用</div><div><b>65〜100歳</b>NISAと課税口座を年3%で運用しながら、毎月 約'+pmtTxt+'（税引前）を受け取る</div></div></div>'
-      + '</div>'
-      + '<div class="a4-box"><div class="a4-h">③ 資産の増え方と取り崩し（100歳まで）</div><div class="chart a4-chart">'+cols+'</div><div class="xlab a4-x">'+labs+'</div>'
-      +   '<div class="legend a4-lg">'+A.concat([byK.tr]).map(function(a){ return '<span><i style="background:'+a.c+'"></i>'+a.n+'</span>'; }).join('')+'</div></div>'
-      + '<div class="a4-row">'
-      +   '<div class="a4-box" style="flex:1.2"><div class="a4-h">④ 年齢ごとの見込み</div><table class="a4-t"><tr><th>年齢</th><th>入れたお金</th><th>受け取ったお金</th><th>残っている資産</th></tr>'+rows+'</table></div>'
-      +   '<div class="a4-box" style="flex:1"><div class="a4-h">⑤ 変額保険の積立金と保障</div><div class="chart ins a4-ins">'+icols+'<div class="cover" style="bottom:'+(COVER/imax*100)+'%"><span>保障 '+man(COVER)+'</span></div></div><div class="xlab a4-x">'+ilabs+'</div>'
-      +     '<div class="legend a4-lg"><span><i style="background:'+ins.c+'"></i>積立金</span><span><i class="dash"></i>万一のときの保障</span></div>'
-      +     '<p class="a4-small">積立金が少ないうちも、万一のときは'+man(COVER)+'が保障されます。積立金が保障額を上回ると、それが家族に残せるお金の目安になります。</p></div>'
-      + '</div>'
-      + '<div class="advice a4-adv">💡 <b>アドバイザーからのひとこと：</b>NISAの積立を毎月5,000円増やすと、65歳からの受け取りが毎月 約<b>'+(Math.round(plusM/1000)*1000).toLocaleString('ja-JP')+'円</b>増える見込みです。預貯金・NISA・DC・保険のバランスを、一緒に考えましょう。</div>'
-      + '<p class="a4-note">※サンプルの数値はイメージです。預貯金は利息を考えず60歳まで、NISAは年5%で60歳まで積み立てて65歳まで運用、iDeCo・企業型DCは年8%で65歳まで、変額保険は年6%で70歳まで積み立てて運用できたと仮定しています。65歳でiDeCo・企業型DCを一時金で受け取り、その全額を課税口座の投資信託で運用します。NISAはそれまでの積立分をそのまま運用し、どちらも年3%で運用しながら100歳で使い切るよう毎月同じ金額を受け取る計算です。表示の金額はすべて税引前で、手数料・税金（受け取り時や運用益にかかる税金を含む）、変額保険の保障にかかる費用は考慮していません。将来の運用成果を約束するものではありません。</p>'
-      + '<div class="a4-foot"><span>'+esc(co)+'</span><span>1 / 1</span></div>'
-      + '</div></div>';
-  }
-  function sampleSheet(){
-    return sampleA4() + '<p class="a4-cap">※実際には、このような A4サイズ1枚 のシミュレーション表をお渡しします</p>'
-      + '<div class="checkup"><div class="ic">🚗</div><div><b>車の車検と同じように、数年ごとのアドバイザー点検がお勧めです。</b><p>収入や家族、制度は年月とともに変わります。定期的に見直すことで、あなたに合った資産づくりを続けられます。</p></div></div>';
-  }
-  function fitA4(){
-    var w = document.querySelector('.a4wrap'), p = document.getElementById('a4');
-    if (!w || !p) return;
-    p.style.transform = 'scale(' + Math.min(1, w.clientWidth / 794) + ')';
-  }
-  window.addEventListener('resize', fitA4);
 
   function simBox(){
     return '<div class="simbox"><div class="sim-inputs">'
@@ -1079,7 +1023,7 @@
 
   function consultForm(){
     var s = DATA.settings || {};
-    var topics = ['シミュレーション表を作ってほしい','商品の選び方を知りたい','配分変更・スイッチングをしたい','老後のお金が心配','NISA・iDeCoとの使い分け','操作方法を教えてほしい','その他'];
+    var topics = ['商品の選び方を知りたい','配分変更・スイッチングをしたい','老後のお金が心配','NISA・iDeCoとの使い分け','操作方法を教えてほしい','その他'];
     var msg = state.topic ? '「'+state.topic+'」について聞きたいです。' : '';
     return '<form class="form" id="cform" onsubmit="sendConsult(event)" novalidate>'
       + '<div class="two"><div class="field"><label class="t" for="f_company">会社名<span class="req">必須</span></label><input type="text" id="f_company" name="company" autocomplete="organization"></div>'
@@ -1090,8 +1034,8 @@
       + ['メール','電話','どちらでも'].map(function(w, i){ return '<label><input type="radio" name="contactWay" value="'+w+'"'+(i===2?' checked':'')+'>'+w+'</label>'; }).join('')
       + '</div></div>'
       + '<div class="field"><label class="t">相談したいこと<span class="opt">いくつでも</span></label><div class="checks">'
-      + topics.map(function(t, i){ return '<label><input type="checkbox" name="topics" value="'+t+'"'+(i===0?' checked':'')+'>'+t+'</label>'; }).join('')
-      + '</div>'+(s['ヒアリング埋め込みURL'] ? '<p class="note" style="margin-top:8px">📊「シミュレーション表を作ってほしい」を選んだ方は、送信後に<b>約5分のかんたんヒアリング</b>へお進みいただけます</p>' : '')+'</div>'
+      + topics.map(function(t, i){ return '<label><input type="checkbox" name="topics" value="'+t+'"'+'>'+t+'</label>'; }).join('')
+      + '</div><p class="note" style="margin-top:8px">📊 シミュレーション表をご希望の方は、<a href="#" onclick="go(\'shisan\');return false">専用ページ</a>から直接お申し込みください</p></div>'
       + '<div class="field"><label class="t" for="f_when">ご希望の日時<span class="opt">任意</span></label><input type="text" id="f_when" name="when" placeholder="例：平日の夜、土曜の午前など"></div>'
       + '<div class="field"><label class="t" for="f_msg">ご質問・ご要望<span class="opt">任意</span></label><textarea id="f_msg" name="message">'+esc(msg)+'</textarea></div>'
       + '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
@@ -1127,25 +1071,8 @@
     var btn = document.getElementById('fsend');
     btn.disabled = true; btn.textContent = '送信中…';
     var done = function(){
-      var S = DATA.settings || {};
-      var wantSim = (f.topics || []).indexOf('シミュレーション表を作ってほしい') >= 0 && S['ヒアリング埋め込みURL'];
-      var h;
-      if (wantSim){
-        h = '<div class="next-step">'
-          + '<div class="steps3"><div class="st done"><span>✓</span>お申込み<small>完了</small></div><i>›</i>'
-          + '<div class="st now"><span>2</span>ヒアリング<small>いまここ（約5分）</small></div><i>›</i>'
-          + '<div class="st"><span>3</span>アドバイザーからご連絡<small>シミュレーション表をお渡し</small></div></div>'
-          + '<p class="ok-line">✓ お申込みを受け付けました</p>'
-          + '<h3 class="almost">あと1ステップです！</h3>'
-          + '<p class="must">シミュレーション表を作るには、<b>下のヒアリング（約5分）へのご回答が必要です。</b><br>まだ画面を閉じずに、このまま続けてご回答ください。</p>'
-          + '<div class="down">▼ 下のフォームにご回答ください ▼</div>'
-          + '<div class="hearing-wrap"><iframe class="hearing-embed" src="'+esc(S['ヒアリング埋め込みURL'])+'" title="シミュレーション表ヒアリングフォーム">読み込み中…</iframe></div>'
-          + '<p class="note">うまく表示されない場合は <a href="'+esc(S['ヒアリングフォームURL'] || S['ヒアリング埋め込みURL'])+'" target="_blank" rel="noopener">こちらから別の画面で開いてください</a></p>'
-          + '<p class="after">ヒアリングの「送信」まで終わったら完了です。担当アドバイザーより、ご希望の方法でご連絡いたします。</p></div>';
-      } else {
-        h = '<div class="thanks"><div class="big">🎉</div><h3>お申込みありがとうございます</h3>'
-          + '<p>担当アドバイザーより、ご希望の方法でご連絡いたします。<br>もうしばらくお待ちください。</p></div>';
-      }
+      var h = '<div class="thanks"><div class="big">🎉</div><h3>お申込みありがとうございます</h3>'
+        + '<p>担当アドバイザーより、ご希望の方法でご連絡いたします。<br>もうしばらくお待ちください。</p></div>';
       document.getElementById('formArea').innerHTML = h;
       toForm();
     };
